@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<title>Scraping con JS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://www.w3schools.com/w3css/5/w3.css">
+<script src="https://www.w3schools.com/lib/w3.js"></script>
+
+<body>
+<div class="w3-container">
+<div class="w3-card-4 w3-margin w3-center" style="width:50%; margin:auto;">
+  <div class="w3-display-container w3-text-white">
+    <img src="aeroclub.jpg" alt="Lights" style="width:100%">
+    <div class="w3-xlarge w3-display-bottomleft w3-padding">Precio del dolar para hoy: <span id="id01"></span> $</div>
+  </div>
+</div>
+
+<script>
+     //Debe usarse con un complemento de navegador que permita el compartir de recursos de origenes cruzados (cors). Para páginas que esten configuradas para negar su acceso a compartir sus recursos.
+//Usamos el complemento para chrome, Allow CORS.
+     const xhr = new XMLHttpRequest();
+      
+     xhr.open('GET', "https://www.bcv.org.ve/", true);
+     
+     xhr.onload = function() {
+       if (xhr.status >= 200 && xhr.status < 300) {
+         const html = xhr.responseText;
+         // Procesa el HTML recibido para extraer el valor deseado
+         const valor = extraerValor(html);
+         // Inserta el valor en el elemento HTML
+         insertarValor(valor);
+       } else {
+         console.error('Error 1 al obtener la página externa:', xhr.status);
+       }
+     };
+     xhr.onerror = function() {
+       console.error('Error 2 de red al obtener la página externa.');
+     };
+     xhr.send();
+
+function extraerValor(html) {
+       const parser = new DOMParser();
+       const doc = parser.parseFromString(html, 'text/html');
+       const elemento = doc.getElementById('dolar').querySelector('div:nth-child(2)'); // Reemplaza con tu selector
+       if (elemento) {
+         return elemento.textContent || elemento.value; // Considera texto o valor del input
+       } else {
+         console.error('Elemento no encontrado en la página externa.');
+         return null;
+       }
+     };
+
+     function insertarValor(valor) {
+       const elementoDestino = document.getElementById('id01'); // Reemplaza con tu ID
+       //const elementoDestino2 = document.getElementById('id02');
+
+       if (elementoDestino && valor !== null) {
+       //Debemos remplazar el separador decimal de comas a punto, para que parseFloat pueda seguir convirtiendo el texto, xq si se encuentra algo diferente a un punto como separador decimal, se detiene y solo retorna la parte entera:
+         const valorF = valor.replace(',', '.');
+
+       //Recuerde que en este punto, valorF y valor es una cadena que expresa un decimal que debe convertirse a número, para ello usamos parseFloat, y redondeámos a dos decimales. Teminamos colocando en el span un número con el nuevo formato en vez de una cadena:
+         elementoDestino.innerHTML = parseFloat(valorF).toFixed(2); // O elementoDestino.value = valor si es un input
+       } else {
+         elementoDestino.innerHTML = "null";
+       }
+     };
+
+</script>
+</body>
+</html> 
